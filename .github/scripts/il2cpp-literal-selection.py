@@ -111,6 +111,11 @@ ENGINE_ANY = re.compile(
 # labelled sample is 1.00 (12 of 12) and recall 0.48; see the findings doc.
 AUTO_RULES = {"shape_certain"}
 
+# Shipping default. The automatic tier is measured unsafe as a gate (pooled
+# precision 27/37 across three builds, per-build 1.00/1.00/0.00), so it is off
+# unless a caller opts in explicitly. Review-only is the mode we ship.
+AUTO_WRITE_ENABLED = False
+
 
 def _category(s):
     if not s:
@@ -200,7 +205,7 @@ def write_auto(entry, sink):
     sink.append(entry.text)
 
 
-def select(apk, corpus=()):
+def select(apk, corpus=(), allow_auto=AUTO_WRITE_ENABLED):
     lits, ver = read_literals(apk)
     uniq = []
     seen = set()
@@ -216,10 +221,13 @@ def select(apk, corpus=()):
     for raw in uniq:
         v = classify(raw)
         if isinstance(v, AutoWrite):
-            write_auto(v, written)
+            if allow_auto:
+                write_auto(v, written)
+            else:
+                held.append(ReviewHold(v.text, "auto_tier_disabled"))
         else:
             held.append(v)
-    return dict(apk=apk, metadata_version=ver, literals=len(lits), unique=len(seen),
+    return dict(apk=apk, auto_tier=bool(allow_auto), metadata_version=ver, literals=len(lits), unique=len(seen),
                 shared_with_corpus=shared, game_unique=len(uniq),
                 written=written, held=held)
 
@@ -229,7 +237,9 @@ def report(res, out=sys.stdout):
     w("== %s\n" % res["apk"])
     w("   metadata v%s | %d literals | %d unique | %d shared with corpus | %d game-unique\n"
       % (res["metadata_version"], res["literals"], res["unique"], res["shared_with_corpus"], res["game_unique"]))
-    w("   AUTO-WRITE %d | HELD FOR REVIEW %d\n" % (len(res["written"]), len(res["held"])))
+    w("   auto tier: %s | AUTO-WRITE %d | HELD FOR REVIEW %d\n"
+      % ("ENABLED" if res["auto_tier"] else "OFF (review-only, shipping default)",
+         len(res["written"]), len(res["held"])))
     if res["written"]:
         w("   written (every one classified %s):\n" % ",".join(sorted(AUTO_RULES)))
         for t in res["written"]:
@@ -246,6 +256,8 @@ def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("apks", nargs="+")
     ap.add_argument("--corpus", nargs="*", default=[])
+    ap.add_argument("--allow-auto-write", action="store_true",
+                    help="enable the automatic tier (measured unsafe as a gate; off by default)")
     ap.add_argument("--json")
     a = ap.parse_args(argv)
     corpus = set()
@@ -258,7 +270,7 @@ def main(argv):
     results, rc = [], 0
     for apk in a.apks:
         try:
-            res = select(apk, corpus)
+            res = select(apk, corpus, allow_auto=a.allow_auto_write)
         except (MetadataRefused, OSError, zipfile.BadZipFile) as e:
             print("REFUSED %s: %s" % (apk, e), file=sys.stderr)
             rc = 2
