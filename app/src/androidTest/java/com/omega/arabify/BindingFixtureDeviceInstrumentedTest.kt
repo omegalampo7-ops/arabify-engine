@@ -137,8 +137,28 @@ class BindingFixtureDeviceInstrumentedTest {
         ApkSigningService.signAndVerify(context, unsigned, arabic)
 
         runShell("pm uninstall $fixturePackage")
-        val install = runShell("pm install -r -t \"$arabic\"")
-        assertTrue("install failed: $install", install.contains("Success"))
+        var install = runShell("pm install -r -t \"$arabic\"")
+        if (!install.contains("Success")) {
+            // A blank shell result is what made the 0497c3c device failure undiagnosable: the assertion said only
+            // "install failed: " with nothing after it. Retry once through the session API, and carry the logcat tail
+            // either way, so the next failure names its own cause instead of costing another run to guess at.
+            val create = runShell("pm install-create -r -t -S ${arabic.length()}")
+            val sessionId = Regex("\\[(\\d+)]").find(create)?.groupValues?.get(1)
+            val detail = if (sessionId != null) {
+                val write = runShell("pm install-write -S ${arabic.length()} $sessionId ${arabic.absolutePath}")
+                val commit = runShell("pm install-commit $sessionId")
+                "create=$create | write=$write | commit=$commit"
+            } else {
+                "create=$create"
+            }
+            val logcat = runShell("logcat -d -t 200 -s PackageInstaller PackageManager")
+            assertTrue(
+                "install failed: '$install' | session=$detail | apk=${arabic.absolutePath} exists=${arabic.isFile} " +
+                    "bytes=${arabic.length()} | logcat=$logcat",
+                install.contains("Success") || detail.contains("Success"),
+            )
+            install = "Success via session install"
+        }
         runShell("am start -W -n $fixtureActivity")
 
         if (record) {
