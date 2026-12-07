@@ -232,7 +232,18 @@ def select(apk, corpus=(), allow_auto=AUTO_WRITE_ENABLED):
                 written=written, held=held)
 
 
-def report(res, out=sys.stdout):
+def _short_label(text):
+    """Measured review shortlist filter: three words or fewer.
+
+    On Squad Runner this cuts the printed review list from 397 to 199 lines and
+    still carries 13 of the 13 hand-labelled UI strings that the shape rule
+    missed (recall 1.00). It filters what is PRINTED, never what is counted:
+    the held totals are always printed in full and --review-all prints the rest.
+    """
+    return len(re.findall(r"[A-Za-z']+", text)) <= 3
+
+
+def report(res, out=sys.stdout, review_all=False):
     w = out.write
     w("== %s\n" % res["apk"])
     w("   metadata v%s | %d literals | %d unique | %d shared with corpus | %d game-unique\n"
@@ -245,8 +256,10 @@ def report(res, out=sys.stdout):
         for t in res["written"]:
             w("     + %s\n" % t)
     if res["held"]:
-        w("   held for review, never written (%d), with reason:\n" % len(res["held"]))
-        for h in sorted(res["held"], key=lambda x: (x.reason, x.text)):
+        shown = res["held"] if review_all else [h for h in res["held"] if _short_label(h.text)]
+        w("   held for review, never written (%d total; %d shown as short candidates%s):\n"
+          % (len(res["held"]), len(shown), ", full list" if review_all else ", rest with --review-all"))
+        for h in sorted(shown, key=lambda x: (x.reason, x.text)):
             w("     - [%s] %s\n" % (h.reason, h.text))
     if not res["held"]:
         w("   held for review: none (no silent holds: this line is printed even when empty)\n")
@@ -256,6 +269,8 @@ def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("apks", nargs="+")
     ap.add_argument("--corpus", nargs="*", default=[])
+    ap.add_argument("--review-all", action="store_true",
+                    help="print every held string, not only the short candidates (counts are always printed)")
     ap.add_argument("--allow-auto-write", action="store_true",
                     help="enable the automatic tier (measured unsafe as a gate; off by default)")
     ap.add_argument("--json")
@@ -276,7 +291,7 @@ def main(argv):
             rc = 2
             continue
         results.append(res)
-        report(res)
+        report(res, review_all=a.review_all)
     if a.json:
         with open(a.json, "w", encoding="utf-8") as f:
             json.dump([{k: (v if k not in ("written",) else v) for k, v in r.items()} for r in results], f,
