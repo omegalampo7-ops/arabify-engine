@@ -1,0 +1,5 @@
+# Switch for publishing emulator screenshots of OPEN-SOURCE games only (Unciv, Mindustry, Pixel Wheels, Minesweeper).
+# Default was off. The owner said yes on 2026-12-03 8:55 PM EET (WhatsApp, his words: "مسموح لك بكل حاجة و اعمل الي عايزه", answering the list that included this question), so the value is now on.
+# When on, scripts/publish-open-source-screenshots.sh copies the PNGs to the ci-screenshots branch of this repo.
+# The repo is public, so anything published is readable by anyone. Nothing from a personal device, no non-open-source game.
+publish: true

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="title">Start Game</string>
+    <plurals name="coins">
+        <item quantity="one">%d coin</item>
+        <item quantity="other">%d coins</item>
+    </plurals>
+    <string-array name="menu">
+        <item>Play</item>
+        <item>Options</item>
+        <item>Zorblax</item>
+    </string-array>
+</resources>

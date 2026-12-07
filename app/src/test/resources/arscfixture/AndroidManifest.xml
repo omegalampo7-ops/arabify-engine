@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.omega.arabify.arscfixture"
+    android:versionCode="1" android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="31" android:targetSdkVersion="35"/>
+    <permission android:name="com.omega.arabify.arscfixture.OWN_PERMISSION" android:protectionLevel="signature"/>
+    <uses-permission android:name="com.omega.arabify.arscfixture.OWN_PERMISSION"/>
+    <application android:label="ARSC Fixture" android:hasCode="false">
+        <provider android:name="com.example.StartupProvider"
+            android:authorities="com.omega.arabify.arscfixture.androidx-startup;com.other.sdk.authority"
+            android:exported="false"/>
+    </application>
+</manifest>

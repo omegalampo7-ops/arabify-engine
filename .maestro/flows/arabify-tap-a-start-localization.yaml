@@ -1,0 +1,32 @@
+appId: com.omega.arabify
+name: ARABIFY part A, pick Minesweeper and start localization
+---
+- runFlow:
+    when:
+      visible: "(Close app|Wait)"
+    commands:
+      - tapOn: "Wait"
+- launchApp:
+    clearState: true
+- runFlow:
+    when:
+      visible: "(.*isn't responding|.*not responding)"
+    commands:
+      - tapOn: "Wait"
+- extendedWaitUntil:
+    visible: "ARABIFY"
+    timeout: 90000
+- assertVisible: "ARABIFY"
+- tapOn: "ابحث عن لعبة أو تطبيق"
+- inputText: "Minesweeper"
+- hideKeyboard
+- assertVisible: "Minesweeper"
+- scrollUntilVisible:
+    element: "اختيار"
+    timeout: 20000
+- tapOn: "اختيار"
+- extendedWaitUntil:
+    visible: "هل تريد بدء تعريب التطبيق؟"
+    timeout: 60000
+- takeScreenshot: "tt-01-start-dialog"
+- tapOn: "ابدأ التعريب"

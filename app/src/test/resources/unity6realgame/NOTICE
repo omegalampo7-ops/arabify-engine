@@ -1,0 +1,115 @@
+Unity 6 real-game SerializedFile fixtures
+==========================================
+
+Committed scene files
+---------------------
+
+unity6_neondrop_level1.serializedfile
+  Source: https://github.com/alitutkac/NeonDrop (release v1.0.0, NeonDrop.apk)
+  Extracted from: assets/bin/Data/data.unity3d (UnityFS v8), entry "level1"
+  Engine: Unity 6000.4.2f1, IL2CPP build, SerializedFile format v22
+  Author: Ali Tutkaç
+  License: MIT (LICENSE blob 3c88e830d4ae6654d67804490658bf9318ac5747)
+
+unity6_flappybappy_level1.serializedfile
+  Source: https://github.com/ShadowXPA/Flappy-Bappy (release v1.0.0,
+          Flappy.Bappy.arm64-v8a.apk, the Unity build)
+  Extracted from: assets/bin/Data/data.unity3d (UnityFS v8), entry "level1"
+  Engine: Unity 6000.0.38f1, IL2CPP build, SerializedFile format v22
+  Author: Pedro Alves
+  License: MIT (LICENSE blob cffc3675a78d29396dfcc67b7d6d7f51e76ac5d6)
+
+Retrieved: 2026-11-30, unmodified scene files (extraction only; no content
+changes). Used as real-game regression fixtures: Unity 6 scenes carry
+MonoBehaviour objects but no MonoScript identity objects, and the parser
+chain must keep handling them.
+
+CI-generated global manager fixtures
+------------------------------------
+
+The dedicated workflow .github/workflows/unity6-monoscript-fixtures.yml
+downloads the same MIT release APKs and extracts the sibling
+globalgamemanagers.assets member from each APK's
+assets/bin/Data/data.unity3d UnityFS v8 bundle into this directory before
+running RealUnity6MonoScriptFixtureTest.
+
+Generated fixture names:
+  unity6_neondrop_globalgamemanagers.assets
+  unity6_flappybappy_globalgamemanagers.assets
+
+Source provenance and pins:
+  NeonDrop:
+    Repository: https://github.com/alitutkac/NeonDrop
+    Release: v1.0.0
+    GitHub release asset ID: 516815591
+    APK size: 68,638,484 bytes
+    APK SHA-256: 75c6c3c56a42dc3fa553117a46ec2dda8823dfc03ba6eb426085d2a8bc642d55
+    License: MIT, LICENSE blob 3c88e830d4ae6654d67804490658bf9318ac5747
+  Flappy Bappy:
+    Repository: https://github.com/ShadowXPA/Flappy-Bappy
+    Release: v1.0.0
+    GitHub release asset ID: 231728554
+    APK size: 40,225,138 bytes
+    APK SHA-256: 291e19123ddc43d77d69291f60b064400db931d433c7866ec37a34ab6c0d9c19
+    License: MIT, LICENSE blob cffc3675a78d29396dfcc67b7d6d7f51e76ac5d6
+
+The APK SHA-256 values are pinned by the extractor and rechecked on every
+workflow run. The release API also verifies the tag, immutable asset ID,
+name and byte size. Both release repositories publish MIT licenses.
+
+MIT license notice — NeonDrop
+-----------------------------
+
+MIT License
+
+Copyright (c) 2026 Ali Tutkaç
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+MIT license notice — Flappy Bappy
+---------------------------------
+
+MIT License
+
+Copyright (c) 2025 Pedro Alves
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+The two globalgamemanagers.assets files are generated in CI rather than
+committed as large binary fixtures. The workflow uploads only the extracted
+SerializedFiles, the JUnit report, and this provenance/license notice; it
+deletes temporary UnityFS bundles after extraction. These are read-only
+parser/indexer fixtures. Both source APKs are IL2CPP builds; their use here
+does NOT enable or claim IL2CPP localization or rewriting.

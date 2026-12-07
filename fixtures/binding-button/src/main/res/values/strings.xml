@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Binding fixture</string>
+    <!-- A binding: the UI layer replaces it with a button image, so it must reach the player unchanged. -->
+    <string name="interact_binding">[interact]</string>
+    <string name="binding_button_label">[interact] Open the door</string>
+    <string name="binding_result_idle">Nothing pressed yet.</string>
+    <string name="binding_result_fired">The interact action fired.</string>
+</resources>

@@ -1,0 +1,19 @@
+appId: com.omega.arabify
+name: ARABIFY part B, install the Arabic copy next to the original
+---
+- scrollUntilVisible:
+    element: "ثبّت النسخة المعربة جنب الأصلية"
+    direction: DOWN
+    timeout: 60000
+- takeScreenshot: "tt-02-localized"
+# The default route installs the Arabic copy under its own package id, so the original game and its
+# progress are never touched. No uninstall step runs here on purpose.
+- tapOn: "ثبّت النسخة المعربة جنب الأصلية"
+- extendedWaitUntil:
+    visible: "Install"
+    timeout: 240000
+- takeScreenshot: "tt-04-system-install-dialog"
+- tapOn: "Install"
+- takeScreenshot: "tt-04b-after-install-tap"
+# No "Open/Done" wait: ARABIFY receives the PackageInstaller result in its own status activity and
+# finishes, so the system returns to the app instead of showing its install-success screen.

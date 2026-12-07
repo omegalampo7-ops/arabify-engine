@@ -1,0 +1,1 @@
+Temporary measurement gate: keep record=true until a completed device run captures observed counts and on-screen values. Do not treat this mode as a passing assertion test.
