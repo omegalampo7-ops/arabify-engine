@@ -2841,3 +2841,28 @@ gate naming `plural_zero_copies_few`.
 That stored text reads backwards as bytes because this lane pre-shapes to presentation forms in visual order for a
 libGDX stack with no bidi. It is not a defect and must not be "fixed" into logical order: the engine draws those bytes
 as-is.
+
+## 2026-12-07 — IL2CPP literal selection, measured, and why it ships review-only
+
+Tool: `.github/scripts/il2cpp-literal-selection.py` (no Gradle, runs on the APK).
+
+Metadata geometry verified on four real files, two layouts:
+- v39 (NeonDrop 10,422 literals; Squad Runner 10,665; Two Orbits 3,841): 4-byte offset table that
+  abuts the blob, blob end equals the next section offset.
+- v31 (Flappy Bappy 9,808; Wildlife 10,346): 8-byte (length, dataIndex) entries.
+Both readers refuse when the geometry does not fit, and a Unity Mono build is refused outright.
+
+Corpus curve on Squad Runner (10,664 unique literals), one rule, references added one at a time:
+10,664 game-unique / 958 accepted at k=0; 540 / 44 at k=1; 409 / 42 at k=2; 406 / 42 at k=3;
+397 / 41 at k=4. One reference build removes 95% of the noise; the corpus then converges. The
+residue is build-specific Cinemachine/Postprocessing/Timeline/editor text that no other build shares.
+
+The shape rule (all-caps OR "!" OR digit) labelled by hand on the accepted set:
+- Squad Runner 12 written, 12 real UI.
+- Two Orbits 15 written, 15 real UI.
+- Wildlife 10 written, 0 real UI (Draw 2D Lights, Light2D LowLevelPass, I am tweening!, Tests timed out! ...).
+Pooled 27 of 37, precision 0.73; per build 1.00 / 1.00 / 0.00. All-caps-with-space alone: 28 of 30,
+per build 0.91 / 1.00 / 0.00.
+
+Conclusion: no text-shape signal is safe as a write gate. The tool ships review-only by default; the
+automatic tier exists but requires `--allow-auto-write`, and a future gate needs a non-text signal.
